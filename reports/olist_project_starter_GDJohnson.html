@@ -7813,10 +7813,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-Executive-Summary">1. Executive Summary<a class="anchor-link" href="#1.-Executive-Summary">¶</a></h2><p>I examined whether Olist could use information available at checkout to flag orders for closer monitoring before they ship. I considered an order late if it arrived after its estimated delivery date. I integrated order and related records into a table with one row per order. Of 25,000 orders, 24,222 had a known delivery outcome, and 1,918 of those (7.9%) arrived late. I excluded the remaining 778 orders from modeling rather than counting them as on time.</p>
-<p>I trained a logistic regression model on the earliest 80% of eligible orders and tested it on the latest 20% to reflect how it would perform on future orders. Predictions were generated exclusively from three checkout features: promised delivery window, freight cost, and customer state. I used actual delivery dates only to establish the ground-truth late labels, preventing data leakage.</p>
-<p>Across the 4,845 test orders, my model successfully caught 230 of the 267 late orders (86.1% recall), though only 230 of its 2,394 total alerts were accurate (9.6% precision). In practice, this would require staff to review nearly half of all orders, with roughly nine out of ten flags turning out to be false alarms. When I compared this against a baseline that simply predicted every order would arrive on time, that baseline reached 94.5% accuracy while missing every late order. This contrast highlights why accuracy alone fails here: what really matters is catching late orders without burying staff in false positives.</p>
-<p>Recommendation: I recommend holding off on automatic alerts at the current cutoff. To move forward, test stricter cutoffs on a fresh set of recent orders and pick a threshold that fits staff review capacity without sacrificing too much recall. If the trade-off looks practical, launch a pilot where alerts guide human review. Before expanding, audit false-alarm rates by state, especially where data is sparse, to ensure fair performance. Note that these takeaways are limited to orders with completed delivery records, and the model identifies predictive patterns rather than root causes.</p>
+<h2 id="1.-Executive-Summary">1. Executive Summary<a class="anchor-link" href="#1.-Executive-Summary">¶</a></h2><p>I examined whether Olist could use information available at checkout to flag orders likely to arrive after their estimated delivery date. I combined the order, customer, item, payment and review tables into an analytic base table with one row per order, aggregating the item, payment and review records before joining so no orders were duplicated. Of 25,000 orders, 24,222 had a known delivery outcome, and 1,918 of those (7.9%) arrived late. I trained a logistic regression model on the earliest 80% of eligible orders and tested it on the most recent 20%, using only the promised delivery window, freight cost, and customer state as predictors. The model caught 230 of 267 late orders (86.1% recall), while a baseline that predicted every order on time caught none, but only 230 of its 2,394 alerts were correct (9.6% precision), so about nine in ten alerts would be false alarms. I recommend holding off on automatic alerts, testing stricter cutoffs on a fresh set of orders to balance detection with staff capacity, and checking false-alarm rates by state before piloting alerts for human review.</p>
 </div>
 </div>
 </div>
@@ -13676,9 +13673,9 @@ Confusion matrix:
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <ul>
-<li><strong>Next steps:</strong> I would try a stricter cutoff for sending alerts on a separate group of orders. I want to see if I can cut down on false alarms without missing too many late orders. The model caught 230 of 267 late orders (86% recall), but nine out of 10 alerts were false alarms. A stricter cutoff could reduce the review workload, but it could also miss more late orders. Compare several cutoffs on validation data and choose one based on how many alerts staff can review and how many late orders the model still catches.</li>
-<li><strong>Pilot longer delivery promises where late rates appear higher:</strong> Orders with longer promised delivery are late. Higher rates were AL, CE and MA. Run a pilot regarding actual delivery times.</li>
-<li><strong>Test whether more checkout information improves the model:</strong> Blah blah blah blah - Only 3 features were used in the current model. Suggestion to blah blah blah blah.</li>
+<li><strong>Test a stricter alert cutoff:</strong> I would try a stricter cutoff for sending alerts on a separate group of orders. I want to see if I can cut down on false alarms without missing too many late orders. The model caught 230 of 267 late orders (86% recall), but nine out of 10 alerts were false alarms. A stricter cutoff could reduce the review workload, but it could also miss more late orders. Compare several cutoffs on validation data and choose one based on how many alerts staff can review and how many late orders the model still catches.</li>
+<li><strong>Test longer delivery promises in states the model flagged as higher risk:</strong> I found that orders with longer promised delivery windows were less likely to miss their estimated date (coefficient of -0.074 per day). Alagoas (AL), Ceará (CE), and Maranhão (MA) had the highest state coefficients, so I would start there. I would give one group a few extra days in the delivery estimate, keep the current estimate for another group, and compare how often orders arrive late, how long they actually take, and what review scores customers leave. Giving an order more time could make it less likely to miss the promised date without making shipping any faster. I would also check whether a longer estimate discourages customers from buying. I would leave Acre (AC), Roraima (RR), and Amapá (AP) out of the pilot until there are more delivered orders to learn from.</li>
+<li><strong>See if more checkout information helps the model:</strong> My model used only three inputs, and about nine out of ten alerts were false alarms. I would try adding the number of items, total item price, average product weight, number of seller states, purchase month, and day of the week. I would use the same time-based split so I could compare the two models fairly. I would look at whether the new model sends fewer false alarms without missing too many late orders. Before using it, I would make sure the added information is actually available at checkout and check whether customers in some states are flagged incorrectly more often than others.</li>
 </ul>
 </div>
 </div>
@@ -13742,7 +13739,7 @@ Confusion matrix:
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="AI-Use-Disclosure">AI Use Disclosure<a class="anchor-link" href="#AI-Use-Disclosure">¶</a></h2><p><strong>Tools used:</strong> Claude (Milestones 2 and 3); Grammarly and Google (Milestone 2 only)</p>
+<h2 id="AI-Use-Disclosure">AI Use Disclosure<a class="anchor-link" href="#AI-Use-Disclosure">¶</a></h2><p><strong>Tools used:</strong> Claude (Milestones 2 and 3, and Final Submission); Grammarly and Google (Milestone 2 only)</p>
 <p><strong>Milestone 2</strong></p>
 <ul>
 <li>Claude: helped with the install of DuckDB, suggested the DuckDB query and the zip-conversion code. Also used for checking my numbers, applying the lecture material to the requirements, and reviewing my writing for accuracy and formatting.</li>
@@ -13752,6 +13749,10 @@ Confusion matrix:
 <p><strong>Milestone 3</strong></p>
 <ul>
 <li>Claude: provided feedback for my model code (filtering, dummy variables, time-based split, baseline, logistic regression and metrics), helped debug errors (missing quotes and commas, x vs. X, .round, print vs. display, text formatting), fact-checked my data dictionary and results against my output, and reviewed my written workspace for clarity and formatting.</li>
+</ul>
+<p><strong>Final Submission</strong></p>
+<ul>
+<li>Used Claude to review my Executive Summary, found that my summary was too long, recommended shortening it, which I edited and rewrote. Compared my notebook with the rubric to find missing items, also double checking that my numbers are exactly as they are reported on.</li>
 </ul>
 <p><strong>What is uniquely mine</strong></p>
 <ul>
